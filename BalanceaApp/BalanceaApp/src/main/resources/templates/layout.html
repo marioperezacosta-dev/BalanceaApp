@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Gestión de comidas'">Gestión</title>
+    <style>
+/* Aspecto clásico de programa de gestión (estilo Visual Factu) */
+:root { --cara:#d4d0c8; --oscuro:#808080; --claro:#fff; --azul:#0a246a; --azul2:#a6caf0; --texto:#000; --rojo:#c00000; }
+* { box-sizing: border-box; }
+body { margin:0; background:#c3c0b8; color:var(--texto); font:13px Tahoma, "Segoe UI", Arial, sans-serif; }
+a { color:#00369c; }
+
+/* Barra de menús y barra de botones */
+.menu { background:var(--cara); border-bottom:1px solid var(--oscuro); position:sticky; top:0; z-index:20; }
+.mb { list-style:none; margin:0; padding:0 4px; display:flex; }
+.mb > li { position:relative; padding:4px 11px; cursor:default; }
+.mb > li:hover { background:var(--azul); color:#fff; }
+.mb ul { display:none; position:absolute; left:0; top:100%; min-width:230px; background:var(--cara); border:2px outset #fff; list-style:none; margin:0; padding:2px; box-shadow:3px 3px 0 rgba(0,0,0,.35); }
+.mb li:hover > ul { display:block; }
+.mb ul a { display:block; padding:5px 22px 5px 14px; color:#000; text-decoration:none; white-space:nowrap; }
+.mb ul a:hover { background:var(--azul); color:#fff; }
+.mb ul hr { border:0; border-top:1px solid var(--oscuro); margin:2px 0; }
+.tool { display:flex; gap:3px; padding:3px 6px; background:var(--cara); border-top:1px solid #fff; flex-wrap:wrap; }
+.tool a { color:#000; text-decoration:none; border:1px solid transparent; padding:2px 8px; display:flex; align-items:center; gap:5px; }
+.tool a:hover { border:1px outset #fff; background:#e4e1da; }
+.marca { font-weight:bold; padding:4px 12px 4px 6px; color:var(--azul); }
+
+/* Ventanas */
+main { max-width:1180px; margin:10px auto; padding:0 10px 40px; }
+h1 { margin:0; padding:4px 8px; font-size:13px; color:#fff; background:linear-gradient(90deg,var(--azul),var(--azul2)); }
+h2 { margin:0 0 6px; font-size:13px; }
+h3 { margin:0 0 6px; font-size:13px; }
+.tarjeta { background:var(--cara); border:2px outset #fff; padding:10px 12px; margin:6px 0 10px; }
+.ayuda { color:#444; font-size:12px; margin:3px 0 8px; }
+.fila { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+.ancho { flex:1; min-width:180px; }
+.columnas { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:760px) { .columnas { grid-template-columns:1fr; } }
+.paso { display:flex; gap:6px; align-items:center; margin-bottom:4px; }
+.num-paso { background:var(--azul); color:#fff; min-width:20px; height:20px; text-align:center; font-weight:bold; line-height:20px; }
+.paso h2 { margin:0; }
+
+/* Pestañas */
+.tabs { display:flex; gap:1px; margin:8px 0 0; padding-left:4px; }
+.tabs button { background:var(--cara); border:2px outset #fff; border-bottom:0; padding:4px 14px; margin-top:2px; cursor:pointer; font:inherit; }
+.tabs button.on { margin-top:0; padding-top:6px; font-weight:bold; position:relative; top:2px; }
+.panel { background:var(--cara); border:2px outset #fff; padding:8px; }
+
+/* Controles */
+label { display:block; font-size:12px; margin-bottom:6px; }
+input, select { display:block; width:100%; margin-top:2px; padding:3px 4px; border:2px inset #fff; background:#fff; font:inherit; }
+input:focus, select:focus { outline:1px dotted #000; background:#ffffe1; }
+input[type=checkbox] { display:inline-block; width:auto; margin:0; }
+button, .boton { background:var(--cara); color:#000; border:2px outset #fff; padding:3px 14px; font:inherit; cursor:pointer; text-decoration:none; display:inline-block; }
+button:active, .boton:active { border-style:inset; }
+button:hover, .boton:hover { background:#e4e1da; }
+button.peligro, .boton.peligro { color:var(--rojo); font-weight:bold; }
+button.pequeno, .boton.pequeno { padding:1px 8px; font-size:12px; }
+button:disabled { color:#808080; }
+.acciones { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
+.en-linea { display:flex; gap:3px; align-items:center; margin:0; }
+.en-linea input { width:80px; margin:0; }
+
+/* Rejillas */
+table { width:100%; border-collapse:collapse; background:#fff; border:2px inset #fff; }
+th, td { padding:3px 6px; border:1px solid #c8c8c8; text-align:left; }
+th { background:var(--cara); border:1px outset #fff; font-weight:normal; text-align:center; }
+tr:hover > td { background:#eef3fb; }
+.num { text-align:right; font-variant-numeric:tabular-nums; }
+tr.total td, tr.total th { background:#e8e6df; font-weight:bold; }
+tr.caducado td { background:#ffd9d6; } tr.pronto td { background:#fff1c2; }
+.grupo-elab td { background:#e8e6df; font-weight:bold; }
+.costo { text-align:right; margin:4px 2px 0; font-weight:bold; }
+
+/* Avisos */
+.error { background:#ffe1de; border:1px solid var(--rojo); color:#800; padding:5px 9px; margin:6px 0; }
+.ok { background:#e0f3e2; border:1px solid #2a7d36; color:#164d1f; padding:5px 9px; margin:6px 0; }
+.aviso { background:#ffffe1; border:1px solid #888; padding:5px 9px; margin:6px 0; }
+.cuadre { font-weight:bold; padding:3px 9px; display:inline-block; border:1px solid; }
+.cuadre.si { background:#e0f3e2; color:#164d1f; } .cuadre.no { background:#ffe1de; color:#800; }
+.etiqueta { padding:0 6px; border:1px solid #888; font-size:11px; }
+.solo-print { display:none; }
+
+@media print {
+  .menu, .noprint, button, .boton, .tabs { display:none !important; }
+  body { background:#fff; font-size:12px; }
+  main { margin:0; padding:0; max-width:none; }
+  h1 { background:#fff; color:#000; border-bottom:2px solid #000; }
+  .tarjeta, .panel { border:1px solid #888; background:#fff; break-inside:avoid; }
+  .solo-print { display:block !important; } span.solo-print { display:inline !important; }
+  [data-tab] { display:block !important; }
+}
+
+/* Cuadros de las pantallas de inicio (mismo estilo clásico) */
+.rejilla { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:8px; margin:8px 0; }
+.gran { display:flex; flex-direction:column; gap:3px; background:var(--cara); border:2px outset #fff; padding:10px 12px; text-decoration:none; color:#000; }
+.gran:hover { background:#e4e1da; }
+.gran:active { border-style:inset; }
+.gran .icono { font-size:26px; line-height:1.1; }
+.gran strong { color:var(--azul); font-size:14px; }
+.mb > li > a.top { color:inherit; text-decoration:none; display:block; margin:-4px -11px; padding:4px 11px; }
+</style>
+</head>
+<body>
+<nav class="menu" th:fragment="menu">
+    <ul class="mb">
+        <li class="marca">🍲 Gestión de comidas</li>
+        <li><a class="top" th:href="@{/}">Inicio</a></li>
+        <li>Empresa<ul><li><a href="javascript:window.print()">Imprimir pantalla</a></li></ul></li>
+        <li>Mantenimiento<ul><li><a th:href="@{/articulos}">Artículos y lotes</a></li><li><a th:href="@{/platos}">Platos y escandallos</a></li><hr><li><a th:href="@{/contabilidad/cuentas}">Plan de cuentas</a></li></ul></li>
+        <li>Procesos<ul><li><a th:href="@{/trazabilidad/nueva}">Registrar plato cocinado</a></li><li><a th:href="@{/trazabilidad}">Cambiar lotes</a></li><hr><li><a th:href="@{/contabilidad/factura}">Factura, cobro o pago</a></li><li><a th:href="@{/contabilidad/diario}">Nuevo asiento</a></li></ul></li>
+        <li>Informes<ul><li><a th:href="@{/trazabilidad}">Trazabilidad (Sanidad)</a></li><hr><li><a th:href="@{/contabilidad/diario}">Libro diario</a></li><li><a th:href="@{/contabilidad/mayor}">Libro mayor</a></li><li><a th:href="@{/contabilidad/balance}">Balance de sumas y saldos</a></li><li><a th:href="@{/contabilidad/situacion}">Balance de situación</a></li><li><a th:href="@{/contabilidad/resultados}">Pérdidas y ganancias</a></li><li><a th:href="@{/contabilidad/iva}">Libro de IVA</a></li></ul></li>
+        <li>Ventanas<ul><li><a href="javascript:history.back()">Volver a la anterior</a></li></ul></li>
+        <li>Ayuda<ul><li><a href="javascript:void(0)" title="Gestion de comidas: articulos, platos, trazabilidad y contabilidad" onclick="alert(this.title)">Acerca de</a></li></ul></li>
+    </ul>
+    <div class="tool">
+        <a th:href="@{/}">🏠 Inicio</a>
+        <a th:href="@{/articulos}">📦 Artículos</a>
+        <a th:href="@{/platos}">🍲 Platos</a>
+        <a th:href="@{/trazabilidad}">🔍 Trazabilidad</a>
+        <a th:href="@{/contabilidad}">💶 Contabilidad</a>
+        <a th:href="@{/contabilidad/diario}">📒 Diario</a>
+        <a th:href="@{/contabilidad/factura}">🧾 Factura</a>
+        <a th:href="@{/contabilidad/balance}">⚖ Balance</a>
+        <a href="javascript:window.print()">🖨 Imprimir</a>
+    </div>
+</nav>
+<th:block th:fragment="asientoScript">
+<script>
+    var nombresCuenta = {};
+    document.querySelectorAll('#listaCuentas option').forEach(function (o) { nombresCuenta[o.value] = o.dataset.nombre; });
+    function num(t) {
+        t = (t || '').replace(/\s/g, '');
+        if (t.indexOf(',') >= 0) { t = t.split('.').join('').replace(',', '.'); }
+        var n = parseFloat(t);
+        return isNaN(n) ? 0 : n;
+    }
+    function fmt(n) { return n.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+    function recalcular() {
+        var d = 0, h = 0;
+        document.querySelectorAll('#lineas tr').forEach(function (tr) {
+            d += num(tr.querySelector('[name=debe]').value);
+            h += num(tr.querySelector('[name=haber]').value);
+            var c = tr.querySelector('[name=cuenta]').value.trim();
+            tr.querySelector('.nombreCuenta').textContent = nombresCuenta[c] ? nombresCuenta[c] : (c ? 'Esa cuenta no existe' : '');
+        });
+        document.getElementById('totDebe').textContent = fmt(d);
+        document.getElementById('totHaber').textContent = fmt(h);
+        var dif = Math.round((d - h) * 100) / 100;
+        var estado = document.getElementById('estadoCuadre');
+        if (d > 0 && dif === 0) { estado.className = 'cuadre si'; estado.textContent = 'El asiento cuadra ✓'; }
+        else if (d === 0 && h === 0) { estado.className = 'cuadre no'; estado.textContent = 'Introduce importes'; }
+        else { estado.className = 'cuadre no'; estado.textContent = 'Descuadre de ' + fmt(Math.abs(dif)); }
+    }
+    function anadirLinea() {
+        var cuerpo = document.getElementById('lineas');
+        var nueva = cuerpo.rows[0].cloneNode(true);
+        nueva.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+        cuerpo.appendChild(nueva);
+        recalcular();
+    }
+    function quitarLinea(boton) {
+        var cuerpo = document.getElementById('lineas');
+        var fila = boton.closest('tr');
+        if (cuerpo.rows.length > 2) { fila.remove(); }
+        else { fila.querySelectorAll('input').forEach(function (i) { i.value = ''; }); }
+        recalcular();
+    }
+    document.addEventListener('input', recalcular);
+    recalcular();
+</script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Editar elaboración')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <p><a th:href="@{/trazabilidad}">← Volver a trazabilidad</a></p>
+    <h1>Editar plato cocinado</h1>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="tarjeta" th:if="${elaboracion}">
+        <h2 th:text="${elaboracion.plato.nombre}"></h2>
+        <form method="post" th:action="@{/trazabilidad/{id}/editar(id=${elaboracion.id})}">
+            <label>Fecha de elaboración <input type="date" name="fecha" th:value="${elaboracion.fecha}" required></label>
+            <table>
+                <thead><tr><th>Ingrediente</th><th>Lote usado</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${elaboracion.lineas}">
+                    <td th:text="${l.articulo.nombre}"></td>
+                    <td>
+                        <select th:name="'lote-' + ${l.articulo.id}" required>
+                            <option th:each="lote : ${lotesPorArticulo[l.articulo.id]}" th:value="${lote.id}"
+                                    th:selected="${lote.id == l.lote.id}"
+                                    th:text="${lote.codigoLote} + ' · caduca ' + ${#temporals.format(lote.fechaCaducidad,'dd/MM/yyyy')}"></option>
+                        </select>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="acciones">
+                <button type="submit">Guardar cambios</button>
+                <a class="boton secundario" th:href="@{/trazabilidad}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="tarjeta" th:if="${elaboracion}">
+        <h3>Borrar este plato cocinado</h3>
+        <p class="ayuda">Se borra la elaboración completa con todos sus ingredientes. Queda anotado en el historial.</p>
+        <form method="post" th:action="@{/trazabilidad/{id}/borrar(id=${elaboracion.id})}"
+              onsubmit="return confirm('¿Seguro que quieres borrar esta elaboración?');">
+            <button type="submit" class="peligro">Borrar elaboración</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

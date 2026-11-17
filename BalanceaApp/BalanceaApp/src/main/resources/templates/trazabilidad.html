@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Lotes y Sanidad')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>Lotes de los platos cocinados</h1>
+    <p class="ayuda noprint">Aquí ves qué lote lleva cada plato y puedes corregirlo. Para cambiar el lote de un ingrediente (por ejemplo la patata) sigue los 3 pasos.</p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="ok" th:if="${mensaje}" th:text="${mensaje}"></p>
+
+    <div class="acciones noprint">
+        <a class="boton" th:href="@{/trazabilidad/nueva}">+ Anotar un plato cocinado</a>
+        <button type="button" class="secundario" onclick="window.print()">🖨 Imprimir esta lista</button>
+    </div>
+    <div class="solo-print">
+        <h2>Informe de lotes</h2>
+        <p>Impreso el <span id="fechaImpresion"></span>
+           <span th:if="${articuloElegido != null}" th:text="' · Ingrediente: ' + ${articuloElegido.nombre}"></span></p>
+        <script>document.getElementById('fechaImpresion').textContent = new Date().toLocaleDateString('es-ES');</script>
+    </div>
+
+    <!-- PASO 1 -->
+    <section class="tarjeta noprint">
+        <div class="paso"><span class="num-paso">1</span><h2>Elige el ingrediente</h2></div>
+        <form method="get" th:action="@{/trazabilidad}">
+            <div class="fila">
+                <label class="ancho">Ingrediente (ej. Patata)
+                    <select name="articuloId">
+                        <option value="">— Ver todos los platos —</option>
+                        <option th:each="a : ${articulos}" th:value="${a.id}" th:text="${a.nombre}"
+                                th:selected="${articuloElegido != null and articuloElegido.id == a.id}"></option>
+                    </select>
+                </label>
+                <label>Cocinados desde (opcional) <input type="date" name="desde" th:value="${desde}"></label>
+                <label>Hasta (opcional) <input type="date" name="hasta" th:value="${hasta}"></label>
+            </div>
+            <div class="acciones">
+                <button type="submit">Buscar platos</button>
+                <a class="boton secundario" th:href="@{/trazabilidad}">Quitar filtros</a>
+            </div>
+        </form>
+    </section>
+
+    <!-- CON INGREDIENTE: pasos 2 y 3 -->
+    <form method="post" th:action="@{/trazabilidad/cambiar-lote}" th:if="${articuloElegido != null}" id="formCambio">
+        <input type="hidden" name="articuloId" th:value="${articuloElegido.id}">
+        <input type="hidden" name="desde" th:value="${desde}">
+        <input type="hidden" name="hasta" th:value="${hasta}">
+
+        <section class="tarjeta">
+            <div class="paso noprint"><span class="num-paso">2</span>
+                <h2 th:text="'Marca los platos donde quieres cambiar el lote de ' + ${articuloElegido.nombre}"></h2></div>
+            <p class="aviso" th:if="${#lists.isEmpty(lineas)}">No hay platos cocinados con este ingrediente en esas fechas.</p>
+            <div class="acciones noprint" th:unless="${#lists.isEmpty(lineas)}">
+                <button type="button" class="secundario pequeno" onclick="marcar(true)">Marcar todos</button>
+                <button type="button" class="secundario pequeno" onclick="marcar(false)">Quitar marcas</button>
+            </div>
+            <table th:unless="${#lists.isEmpty(lineas)}">
+                <thead><tr><th class="noprint">Marcar</th><th>Fecha</th><th>Plato</th>
+                    <th th:text="'Lote actual de ' + ${articuloElegido.nombre}"></th><th>Caduca</th><th class="noprint"></th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${lineas}">
+                    <td class="noprint"><input type="checkbox" class="marca" name="lineaIds" th:value="${l.id}"></td>
+                    <td th:text="${#temporals.format(l.elaboracion.fecha,'dd/MM/yyyy')}"></td>
+                    <td th:text="${l.elaboracion.plato.nombre}"></td>
+                    <td><strong th:text="${l.lote.codigoLote}"></strong></td>
+                    <td th:text="${#temporals.format(l.lote.fechaCaducidad,'dd/MM/yyyy')}"></td>
+                    <td class="noprint"><a class="boton secundario pequeno" th:href="@{/trazabilidad/{id}/editar(id=${l.elaboracion.id})}">Editar / borrar</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="tarjeta noprint" th:unless="${#lists.isEmpty(lineas)}">
+            <div class="paso"><span class="num-paso">3</span><h2 th:text="'Elige el lote nuevo de ' + ${articuloElegido.nombre}"></h2></div>
+            <p class="aviso" th:if="${#lists.isEmpty(lotesNuevos)}">Este ingrediente no tiene lotes. Créalos primero en Ingredientes.</p>
+            <div class="fila" th:unless="${#lists.isEmpty(lotesNuevos)}">
+                <label class="ancho">Lote nuevo
+                    <select name="loteId" id="loteNuevo" required>
+                        <option value="">— Elige el lote nuevo —</option>
+                        <option th:each="lote : ${lotesNuevos}" th:value="${lote.id}"
+                                th:text="${lote.codigoLote} + ' · caduca ' + ${#temporals.format(lote.fechaCaducidad,'dd/MM/yyyy')} + (${lote.fechaCaducidad.isBefore(hoy)} ? ' (CADUCADO)' : '')"></option>
+                    </select>
+                </label>
+                <label><button type="submit">Cambiar el lote en los platos marcados</button></label>
+            </div>
+        </section>
+    </form>
+
+    <!-- SIN INGREDIENTE: informe completo -->
+    <section class="tarjeta" th:if="${articuloElegido == null}">
+        <h2>Todos los platos cocinados</h2>
+        <p class="ayuda noprint">Esta lista es para consultar o enseñar a Sanidad. Para cambiar un lote, elige primero el ingrediente en el paso 1.</p>
+        <p class="aviso" th:if="${#lists.isEmpty(lineas)}">Todavía no hay platos cocinados con esos filtros.</p>
+        <table th:unless="${#lists.isEmpty(lineas)}">
+            <thead><tr><th>Fecha</th><th>Plato</th><th>Ingrediente</th><th>Lote</th><th>Caduca</th><th class="noprint"></th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${lineas}">
+                <td th:text="${#temporals.format(l.elaboracion.fecha,'dd/MM/yyyy')}"></td>
+                    <td th:text="${l.elaboracion.plato.nombre}"></td>
+                <td th:text="${l.articulo.nombre}"></td>
+                <td><strong th:text="${l.lote.codigoLote}"></strong></td>
+                <td th:text="${#temporals.format(l.lote.fechaCaducidad,'dd/MM/yyyy')}"></td>
+                <td class="noprint"><a class="boton secundario pequeno" th:href="@{/trazabilidad/{id}/editar(id=${l.elaboracion.id})}">Editar / borrar</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="tarjeta">
+        <h2>Historial de cambios</h2>
+        <table>
+            <thead><tr><th>Cuándo</th><th>Qué se cambió</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${cambios}">
+                <td th:text="${#temporals.format(c.fechaHora,'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${c.descripcion}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(cambios)}"><td colspan="2">Todavía no se ha cambiado nada.</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<script>
+    function marcar(valor) {
+        document.querySelectorAll('.marca').forEach(function (c) { c.checked = valor; });
+    }
+    var formulario = document.getElementById('formCambio');
+    if (formulario) {
+        formulario.addEventListener('submit', function (e) {
+            var n = document.querySelectorAll('.marca:checked').length;
+            if (n === 0) {
+                alert('Marca al menos un plato en el paso 2.');
+                e.preventDefault();
+                return;
+            }
+            if (!confirm('¿Cambiar el lote en ' + n + ' plato(s)?')) { e.preventDefault(); }
+        });
+    }
+</script>
+</body>
+</html>

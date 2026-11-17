@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Registrar elaboración')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <p><a th:href="@{/trazabilidad}">← Volver a trazabilidad</a></p>
+    <h1>Registrar elaboración</h1>
+    <p class="ayuda">Elige el plato que has cocinado y el lote que has usado de cada ingrediente.</p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="tarjeta">
+        <form method="get" th:action="@{/trazabilidad/nueva}" class="fila">
+            <label class="ancho">Plato cocinado
+                <select name="platoId" required>
+                    <option value="">Elige un plato</option>
+                    <option th:each="p : ${platos}" th:value="${p.id}" th:text="${p.nombre}"
+                            th:selected="${plato != null and plato.id == p.id}"></option>
+                </select>
+            </label>
+            <label><button type="submit">Continuar</button></label>
+        </form>
+    </section>
+
+    <section class="tarjeta" th:if="${plato}">
+        <h2 th:text="${plato.nombre}"></h2>
+        <p th:if="${#lists.isEmpty(plato.ingredientes)}">
+            Este plato no tiene ingredientes. <a th:href="@{/platos}">Añádelos en Platos</a>.
+        </p>
+        <form method="post" th:action="@{/trazabilidad/nueva}" th:unless="${#lists.isEmpty(plato.ingredientes)}">
+            <input type="hidden" name="platoId" th:value="${plato.id}">
+            <label>Fecha de elaboración <input type="date" name="fecha" th:value="${fecha}" required></label>
+            <table>
+                <tr><th>Ingrediente</th><th>Lote usado</th></tr>
+                <tr th:each="a : ${plato.ingredientes}">
+                    <td th:text="${a.nombre}"></td>
+                    <td>
+                        <select th:name="'lote-' + ${a.id}" required>
+                            <option value="">Elige el lote</option>
+                            <option th:each="l : ${lotesPorArticulo[a.id]}" th:value="${l.id}"
+                                    th:text="${l.codigoLote} + ' · caduca ' + ${#temporals.format(l.fechaCaducidad,'dd/MM/yyyy')}"></option>
+                        </select>
+                    </td>
+                </tr>
+            </table>
+            <p class="ayuda">Si falta el lote, regístralo antes como entrada en "Artículos y lotes".</p>
+            <button type="submit">Guardar elaboración</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

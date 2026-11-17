@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>¿Qué quieres hacer hoy?</h1>
+    <p class="ayuda">Pulsa un cuadro grande. Siempre puedes volver aquí con el botón “Inicio” de arriba.</p>
+    <div class="rejilla">
+        <a class="gran" th:href="@{/trazabilidad/nueva}"><span class="icono">🍳</span><strong>Anotar un plato cocinado</strong><span>Apunta qué plato has hecho hoy y con qué lote de cada ingrediente.</span></a>
+        <a class="gran" th:href="@{/trazabilidad}"><span class="icono">🔍</span><strong>Ver y corregir lotes</strong><span>Busca por ingrediente (ej. queso) y cambia el lote solo en los platos que quieras. Para enseñar a Sanidad.</span></a>
+        <a class="gran" th:href="@{/articulos}"><span class="icono">📦</span><strong>Ingredientes y lotes</strong><span>Da de alta ingredientes, registra lo que entra y sale y sus fechas de caducidad.</span></a>
+        <a class="gran" th:href="@{/platos}"><span class="icono">🍲</span><strong>Platos y recetas</strong><span>Crea los platos, sus ingredientes, cantidades y el coste.</span></a>
+        <a class="gran" th:href="@{/contabilidad}"><span class="icono">💶</span><strong>Contabilidad</strong><span>Facturas, cobros, pagos, libro diario, balances e IVA.</span></a>
+    </div>
+</main>
+</body>
+</html>

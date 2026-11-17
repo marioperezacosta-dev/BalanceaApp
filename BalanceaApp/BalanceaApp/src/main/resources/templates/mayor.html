@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Libro mayor')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>Libro mayor</h1>
+    <p class="ayuda noprint">Todos los movimientos de una cuenta, uno tras otro, con el saldo acumulado.</p>
+
+    <section class="tarjeta noprint">
+        <form method="get" th:action="@{/contabilidad/mayor}">
+            <div class="fila">
+                <label class="ancho">Cuenta
+                    <select name="cuenta" required>
+                        <option value="">Elige una cuenta</option>
+                        <option th:each="c : ${cuentas}" th:value="${c.codigo}" th:text="${c.codigo} + ' · ' + ${c.nombre}"
+                                th:selected="${cuenta == c.codigo}"></option>
+                    </select>
+                </label>
+                <label>Desde <input type="date" name="desde" th:value="${desde}"></label>
+                <label>Hasta <input type="date" name="hasta" th:value="${hasta}"></label>
+                <label><button type="submit">Ver movimientos</button></label>
+                <label><button type="button" class="secundario" onclick="window.print()">🖨 Imprimir</button></label>
+            </div>
+        </form>
+    </section>
+
+    <p class="aviso" th:if="${movimientos == null}">Elige una cuenta para ver su mayor.</p>
+
+    <section class="tarjeta" th:if="${movimientos != null}">
+        <h2 th:text="'Cuenta ' + ${cuenta}"></h2>
+        <table>
+            <thead>
+            <tr><th>Fecha</th><th>Asiento</th><th>Concepto</th><th class="num">Debe</th><th class="num">Haber</th><th class="num">Saldo</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${movimientos}">
+                <td th:text="${#temporals.format(m.fecha,'dd/MM/yyyy')}"></td>
+                <td th:text="${m.asientoId}"></td>
+                <td th:text="${m.concepto}"></td>
+                <td class="num" th:text="${m.debe.signum() > 0} ? ${#numbers.formatDecimal(m.debe,1,'POINT',2,'COMMA')} : ''"></td>
+                <td class="num" th:text="${m.haber.signum() > 0} ? ${#numbers.formatDecimal(m.haber,1,'POINT',2,'COMMA')} : ''"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(m.saldo,1,'POINT',2,'COMMA')}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(movimientos)}"><td colspan="6">Esta cuenta no tiene movimientos en ese periodo.</td></tr>
+            <tr class="total" th:unless="${#lists.isEmpty(movimientos)}">
+                <td colspan="3">Totales</td>
+                <td class="num" th:text="${#numbers.formatDecimal(totalDebe,1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(totalHaber,1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(saldo,1,'POINT',2,'COMMA')} + (${saldo.signum() >= 0} ? ' D' : ' A')"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="ayuda">D = saldo deudor · A = saldo acreedor</p>
+    </section>
+</main>
+</body>
+</html>

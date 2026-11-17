@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Plan de cuentas')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>Plan de cuentas</h1>
+    <p class="ayuda noprint">Lista de cuentas que puedes usar en los asientos. Cambia el nombre o código directamente en la tabla y pulsa Guardar.</p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="ok" th:if="${mensaje}" th:text="${mensaje}"></p>
+
+    <div class="acciones noprint">
+        <button type="button" class="secundario" onclick="window.print()">🖨 Imprimir plan de cuentas</button>
+    </div>
+
+    <section class="tarjeta noprint">
+        <h2>Nueva cuenta</h2>
+        <form method="post" th:action="@{/contabilidad/cuentas}" class="fila">
+            <label>Código <input name="codigo" placeholder="430" required></label>
+            <label class="ancho">Nombre <input name="nombre" placeholder="Clientes" required></label>
+            <label><button type="submit">Crear cuenta</button></label>
+        </form>
+    </section>
+
+    <section class="tarjeta">
+        <h2>Cuentas</h2>
+        <form th:each="c : ${cuentas}" method="post" th:id="'ed-'+${c.id}" class="noprint"
+              th:action="@{/contabilidad/cuentas/{id}/editar(id=${c.id})}"></form>
+        <form th:each="c : ${cuentas}" method="post" th:id="'bo-'+${c.id}" class="noprint"
+              th:action="@{/contabilidad/cuentas/{id}/borrar(id=${c.id})}"
+              onsubmit="return confirm('¿Borrar esta cuenta?');"></form>
+        <table>
+            <thead><tr><th style="width:140px">Código</th><th>Nombre</th><th class="noprint"></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${cuentas}">
+                <td><span class="solo-print" th:text="${c.codigo}"></span>
+                    <input class="noprint" name="codigo" th:value="${c.codigo}" th:attr="form='ed-'+${c.id}" required></td>
+                <td><span class="solo-print" th:text="${c.nombre}"></span>
+                    <input class="noprint" name="nombre" th:value="${c.nombre}" th:attr="form='ed-'+${c.id}" required></td>
+                <td class="noprint">
+                    <button type="submit" class="pequeno" th:attr="form='ed-'+${c.id}">Guardar</button>
+                    <button type="submit" class="peligro pequeno" th:attr="form='bo-'+${c.id}">Borrar</button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

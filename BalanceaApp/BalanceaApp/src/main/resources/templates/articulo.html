@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Lotes')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <p><a th:href="@{/articulos}">← Volver a artículos</a></p>
+    <h1 th:text="${articulo.nombre} + ' (' + ${articulo.codigo} + ')'"></h1>
+    <p>Stock total:
+        <strong th:text="${#numbers.formatDecimal(stock,1,'POINT',2,'COMMA')} + ' ' + ${articulo.unidad}"></strong>
+    </p>
+
+    <p class="noprint"><button type="button" onclick="window.print()">Imprimir</button></p>
+    <div class="tabs noprint"><button type="button" data-ver="datos" class="on">Datos / Precios</button><button type="button" data-ver="stock">Stock y lotes</button></div>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="ok" th:if="${mensaje}" th:text="${mensaje}"></p>
+    <div class="ok" th:if="${detalleSalida}">
+        <p>Salida registrada. La mercancía ha salido de:</p>
+        <ul><li th:each="d : ${detalleSalida}" th:text="${d}"></li></ul>
+    </div>
+
+    <section class="tarjeta noprint" data-tab="datos">
+        <h2>Datos y precio</h2>
+        <form method="post" class="fila" th:action="@{/articulos/{id}/editar(id=${articulo.id})}">
+            <label>Código <input name="codigo" th:value="${articulo.codigo}" required></label>
+            <label class="ancho">Nombre <input name="nombre" th:value="${articulo.nombre}" required></label>
+            <label>Unidad
+                <select name="unidad">
+                    <option value="kg" th:selected="${articulo.unidad == 'kg'}">kg</option>
+                    <option value="l" th:selected="${articulo.unidad == 'l'}">l</option>
+                    <option value="ud" th:selected="${articulo.unidad == 'ud'}">ud</option>
+                </select>
+            </label>
+            <label>Precio costo <input name="precioCosto" inputmode="decimal" th:value="${articulo.precioCosto}"></label>
+            <label><button type="submit">Guardar</button></label>
+            <label><button type="submit" class="peligro" formnovalidate
+                           th:formaction="@{/articulos/{id}/borrar(id=${articulo.id})}"
+                           onclick="return confirm('¿Borrar este artículo?');">Borrar artículo</button></label>
+        </form>
+    </section>
+
+    <div class="columnas noprint" data-tab="stock">
+        <section class="tarjeta">
+            <h2>Entrada de mercancía</h2>
+            <form method="post" th:action="@{/articulos/{id}/entrada(id=${articulo.id})}">
+                <label>Código de lote <input name="codigoLote" required></label>
+                <label>Fecha de caducidad <input type="date" name="fechaCaducidad" required></label>
+                <label>Cantidad <input type="number" name="cantidad" step="0.01" min="0.01" required></label>
+                <button type="submit">Registrar entrada</button>
+            </form>
+        </section>
+        <section class="tarjeta">
+            <h2>Salida de mercancía</h2>
+            <p class="ayuda">Se descuenta primero del lote que caduca antes.</p>
+            <form method="post" th:action="@{/articulos/{id}/salida(id=${articulo.id})}">
+                <label>Cantidad <input type="number" name="cantidad" step="0.01" min="0.01" required></label>
+                <button type="submit">Registrar salida</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="tarjeta" data-tab="stock">
+        <h2>Lotes</h2>
+        <form th:each="l : ${lotes}" method="post" class="noprint" th:id="'f-lote-'+${l.id}"
+              th:action="@{/articulos/{id}/lotes/{lid}/editar(id=${articulo.id},lid=${l.id})}"></form>
+        <table>
+            <tr><th>Lote</th><th>Caducidad</th><th class="num">Cantidad</th><th>Estado</th><th class="noprint"></th></tr>
+            <th:block th:each="l : ${lotes}">
+            <tr th:classappend="${l.fechaCaducidad.isBefore(hoy)} ? 'caducado' : (${l.fechaCaducidad.isBefore(hoy.plusDays(8))} ? 'pronto' : '')">
+                <td>
+                    <span class="solo-print" th:text="${l.codigoLote}"></span>
+                    <input class="noprint" th:attr="form='f-lote-'+${l.id}" name="codigoLote" th:value="${l.codigoLote}" required>
+                </td>
+                <td>
+                    <span class="solo-print" th:text="${#temporals.format(l.fechaCaducidad,'dd/MM/yyyy')}"></span>
+                    <input class="noprint" type="date" th:attr="form='f-lote-'+${l.id}" name="fechaCaducidad" th:value="${l.fechaCaducidad}" required>
+                </td>
+                <td class="num">
+                    <span class="solo-print" th:text="${#numbers.formatDecimal(l.cantidad,1,'POINT',2,'COMMA')}"></span>
+                    <input class="noprint" type="number" step="0.01" min="0" th:attr="form='f-lote-'+${l.id}" name="cantidad" th:value="${l.cantidad}" required>
+                </td>
+                <td th:text="${l.fechaCaducidad.isBefore(hoy)} ? 'Caducado' : (${l.fechaCaducidad.isBefore(hoy.plusDays(8))} ? 'Caduca pronto' : 'Correcto')"></td>
+                <td class="noprint">
+                    <button type="submit" th:attr="form='f-lote-'+${l.id}">Guardar</button>
+                    <button type="submit" class="peligro" formnovalidate th:attr="form='f-lote-'+${l.id}"
+                            th:formaction="@{/articulos/{id}/lotes/{lid}/borrar(id=${articulo.id},lid=${l.id})}"
+                            onclick="return confirm('¿Borrar este lote?');">Borrar</button>
+                </td>
+            </tr>
+            </th:block>
+            <tr th:if="${#lists.isEmpty(lotes)}"><td colspan="5">Todavía no hay lotes. Registra una entrada.</td></tr>
+        </table>
+    </section>
+</main>
+<script>
+    document.querySelectorAll('.tabs button').forEach(function (b) {
+        b.onclick = function () {
+            document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+            document.querySelectorAll('[data-tab]').forEach(function (s) { s.style.display = s.dataset.tab === b.dataset.ver ? '' : 'none'; });
+        };
+    });
+    document.querySelector('.tabs button.on').click();
+</script>
+</body>
+</html>

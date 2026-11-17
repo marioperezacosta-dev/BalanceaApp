@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Aviso')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>No se ha podido hacer</h1>
+    <section class="tarjeta">
+        <p class="error" th:text="${mensaje}">Mensaje</p>
+        <div class="acciones">
+            <a class="boton" href="javascript:history.back()">⬅ Volver atrás</a>
+            <a class="boton secundario" th:href="@{/}">🏠 Ir al inicio</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

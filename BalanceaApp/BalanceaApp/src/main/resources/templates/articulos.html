@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Artículos y lotes')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>Artículos y lotes</h1>
+    <p class="noprint"><button type="button" onclick="window.print()">Imprimir</button></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="ok" th:if="${mensaje}" th:text="${mensaje}"></p>
+
+    <section class="tarjeta noprint">
+        <h2>Nuevo artículo</h2>
+        <form method="post" th:action="@{/articulos}" class="fila">
+            <label>Código <input name="codigo" placeholder="HAR-001" required></label>
+            <label class="ancho">Nombre <input name="nombre" required></label>
+            <label>Unidad
+                <select name="unidad"><option>kg</option><option>l</option><option>ud</option></select>
+            </label>
+            <label><button type="submit">Crear artículo</button></label>
+        </form>
+    </section>
+
+    <section class="tarjeta">
+        <h2>Listado</h2>
+        <table>
+            <tr><th>Código</th><th>Nombre</th><th>Unidad</th><th class="num">Precio costo</th><th class="num">Stock total</th><th class="noprint"></th></tr>
+            <tr th:each="a : ${articulos}">
+                <td th:text="${a.codigo}"></td>
+                <td th:text="${a.nombre}"></td>
+                <td th:text="${a.unidad}"></td>
+                <td class="num" th:text="${a.precioCosto != null} ? ${#numbers.formatDecimal(a.precioCosto,1,'POINT',2,'COMMA')} : '-'"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(stocks[a.id],1,'POINT',2,'COMMA')}"></td>
+                <td class="noprint"><a class="boton" th:href="@{/articulos/{id}(id=${a.id})}">Editar / lotes</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(articulos)}"><td colspan="6">Todavía no hay artículos.</td></tr>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Libro diario')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>Libro diario</h1>
+    <p class="ayuda noprint">Cada asiento anota un movimiento de dinero: lo que entra en unas cuentas (debe) y sale de otras (haber). Siempre tiene que cuadrar.</p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="ok" th:if="${mensaje}" th:text="${mensaje}"></p>
+
+    <div class="acciones noprint">
+        <button type="button" class="secundario" onclick="window.print()">🖨 Imprimir libro diario</button>
+    </div>
+
+    <section class="tarjeta noprint">
+        <div class="paso"><span class="num-paso">+</span><h2>Nuevo asiento</h2></div>
+        <form method="post" th:action="@{/contabilidad/diario}">
+            <div class="fila">
+                <label>Fecha <input type="date" name="fecha" th:value="${fecha}" required></label>
+                <label class="ancho">Concepto <input name="concepto" th:value="${concepto}" placeholder="Compra de verdura a proveedor" required></label>
+            </div>
+            <table>
+                <thead><tr><th>Cuenta</th><th class="num">Debe</th><th class="num">Haber</th><th></th></tr></thead>
+                <tbody id="lineas">
+                <tr><td><input name="cuenta" list="listaCuentas" placeholder="Código, ej. 572"><small class="nombreCuenta ayuda"></small></td>
+                <td><input name="debe" inputmode="decimal" placeholder="0,00" class="num"></td>
+                <td><input name="haber" inputmode="decimal" placeholder="0,00" class="num"></td>
+                <td><button type="button" class="secundario pequeno" onclick="quitarLinea(this)">✕</button></td></tr>
+                <tr><td><input name="cuenta" list="listaCuentas" placeholder="Código, ej. 572"><small class="nombreCuenta ayuda"></small></td>
+                <td><input name="debe" inputmode="decimal" placeholder="0,00" class="num"></td>
+                <td><input name="haber" inputmode="decimal" placeholder="0,00" class="num"></td>
+                <td><button type="button" class="secundario pequeno" onclick="quitarLinea(this)">✕</button></td></tr>
+                </tbody>
+                <tfoot>
+                <tr class="total"><td>Totales</td><td class="num" id="totDebe">0,00</td><td class="num" id="totHaber">0,00</td><td></td></tr>
+                </tfoot>
+            </table>
+            <p><span id="estadoCuadre" class="cuadre no">Introduce importes</span>
+               <button type="button" class="secundario pequeno" onclick="anadirLinea()">+ Añadir línea</button></p>
+            <datalist id="listaCuentas">
+                <option th:each="c : ${cuentas}" th:value="${c.codigo}" th:attr="data-nombre=${c.nombre}" th:text="${c.nombre}"></option>
+            </datalist>
+            <p class="ayuda">Escribe el código de la cuenta (te sugiere las existentes). Importes con coma o punto. Si falta una cuenta, créala en <a th:href="@{/contabilidad/cuentas}">Plan de cuentas</a>.</p>
+            <button type="submit">Registrar asiento</button>
+        </form>
+    </section>
+
+    <section class="tarjeta noprint">
+        <h2>Filtrar asientos</h2>
+        <form method="get" th:action="@{/contabilidad/diario}">
+            <div class="fila">
+                <label>Desde <input type="date" name="desde" th:value="${desde}"></label>
+                <label>Hasta <input type="date" name="hasta" th:value="${hasta}"></label>
+                <label class="ancho">Cuenta
+                    <select name="cuenta">
+                        <option value="">Todas</option>
+                        <option th:each="c : ${cuentas}" th:value="${c.codigo}" th:text="${c.codigo} + ' · ' + ${c.nombre}"
+                                th:selected="${cuentaFiltro == c.codigo}"></option>
+                    </select>
+                </label>
+                <label class="ancho">Concepto contiene <input name="texto" th:value="${texto}"></label>
+            </div>
+            <button type="submit">Filtrar</button>
+            <a class="boton secundario" th:href="@{/contabilidad/diario}">Quitar filtros</a>
+        </form>
+    </section>
+
+    <h2>Asientos <small class="ayuda" th:text="'(' + ${#lists.size(asientos)} + ')'"></small></h2>
+    <p th:if="${#lists.isEmpty(asientos)}" class="aviso">No hay asientos con esos filtros.</p>
+    <section class="tarjeta" th:each="a : ${asientos}">
+        <div class="fila" style="justify-content: space-between; align-items: center;">
+            <h3 th:text="'Asiento ' + ${a.id} + ' · ' + ${#temporals.format(a.fecha,'dd/MM/yyyy')} + ' · ' + ${a.concepto}"></h3>
+            <div class="noprint acciones" style="margin:0">
+                <a class="boton secundario pequeno" th:href="@{/contabilidad/diario/{id}/editar(id=${a.id})}">Editar</a>
+                <form method="post" th:action="@{/contabilidad/diario/{id}/borrar(id=${a.id})}"
+                      onsubmit="return confirm('¿Borrar este asiento?');">
+                    <button type="submit" class="peligro pequeno">Borrar</button>
+                </form>
+            </div>
+        </div>
+        <table>
+            <thead><tr><th>Cuenta</th><th class="num">Debe</th><th class="num">Haber</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${a.apuntes}">
+                <td th:text="${p.cuenta.codigo} + ' · ' + ${p.cuenta.nombre}"></td>
+                <td class="num" th:text="${p.debe.signum() > 0} ? ${#numbers.formatDecimal(p.debe,1,'POINT',2,'COMMA')} : ''"></td>
+                <td class="num" th:text="${p.haber.signum() > 0} ? ${#numbers.formatDecimal(p.haber,1,'POINT',2,'COMMA')} : ''"></td>
+            </tr>
+            <tr class="total">
+                <td>Total</td>
+                <td class="num" th:text="${#numbers.formatDecimal(#aggregates.sum(a.apuntes.![debe]),1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(#aggregates.sum(a.apuntes.![haber]),1,'POINT',2,'COMMA')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<th:block th:replace="~{layout :: asientoScript}"></th:block>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Platos')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>Platos y escandallos</h1>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="ok" th:if="${mensaje}" th:text="${mensaje}"></p>
+
+    <section class="tarjeta noprint">
+        <form method="post" th:action="@{/platos}" class="fila">
+            <label class="ancho">Nuevo plato <input name="nombre" placeholder="Calabacín relleno" required></label>
+            <label><button type="submit">Crear plato</button></label>
+        </form>
+    </section>
+
+    <p th:if="${#lists.isEmpty(platos)}" class="aviso">Todavía no hay platos.</p>
+    <section class="tarjeta" th:each="p : ${platos}">
+        <h2 th:text="'Plato: ' + ${p.nombre}"></h2>
+        <form method="post" class="fila noprint" th:action="@{/platos/{id}/renombrar(id=${p.id})}">
+            <label class="ancho">Nombre <input name="nombre" th:value="${p.nombre}" required></label>
+            <label><button type="submit">Guardar nombre</button></label>
+        </form>
+        <form method="post" class="noprint" th:action="@{/platos/{id}/borrar(id=${p.id})}" onsubmit="return confirm('¿Borrar este plato?');">
+            <button type="submit" class="peligro pequeno">Borrar plato</button>
+        </form>
+        <table>
+            <thead><tr><th>Código</th><th>Descripción</th><th>Uds</th><th>Precio costo</th><th>Total</th><th class="noprint"></th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${p.ingredientes}">
+                <td th:text="${i.codigo}"></td>
+                <td th:text="${i.nombre}"></td>
+                <td class="num">
+                    <span class="solo-print" th:text="${p.cantidades[i.id] != null} ? ${p.cantidades[i.id]} : 1"></span>
+                    <form class="en-linea noprint" method="post" th:action="@{/platos/{id}/ingredientes/{aid}/cantidad(id=${p.id},aid=${i.id})}">
+                        <input name="cantidad" th:value="${p.cantidades[i.id] != null} ? ${p.cantidades[i.id]} : 1" class="num">
+                        <button type="submit" class="pequeno">OK</button>
+                    </form>
+                </td>
+                <td class="num" th:text="${#numbers.formatDecimal(i.precioCosto != null ? i.precioCosto : 0,1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal((p.cantidades[i.id] != null ? p.cantidades[i.id] : 1) * (i.precioCosto != null ? i.precioCosto : 0),1,'POINT',2,'COMMA')}"></td>
+                <td class="noprint">
+                    <form method="post" class="en-linea" th:action="@{/platos/{id}/ingredientes/{aid}/quitar(id=${p.id},aid=${i.id})}">
+                        <button type="submit" class="pequeno">Quitar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(p.ingredientes)}"><td colspan="6">Sin ingredientes todavía.</td></tr>
+            </tbody>
+        </table>
+        <p class="costo">Costo total: <span th:text="${#numbers.formatDecimal(costes[p.id],1,'POINT',2,'COMMA')}"></span> €</p>
+        <form method="post" th:action="@{/platos/{id}/ingredientes(id=${p.id})}" class="fila noprint">
+            <label class="ancho">Añadir ingrediente
+                <select name="articuloId">
+                    <option value="">Elige un artículo</option>
+                    <option th:each="a : ${articulos}" th:value="${a.id}" th:text="${a.codigo} + ' · ' + ${a.nombre}"></option>
+                </select>
+            </label>
+            <label><button type="submit">Añadir</button></label>
+        </form>
+    </section>
+    <p class="ayuda" th:if="${#lists.isEmpty(articulos)}">Primero crea los ingredientes en Artículos y lotes.</p>
+</main>
+</body>
+</html>

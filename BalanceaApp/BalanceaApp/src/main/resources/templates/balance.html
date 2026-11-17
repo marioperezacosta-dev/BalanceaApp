@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Balance de sumas y saldos')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>Balance de sumas y saldos</h1>
+    <p class="ayuda noprint">Resumen de todas las cuentas con movimientos. Si todo está bien, la suma del debe es igual a la del haber.</p>
+
+    <section class="tarjeta noprint">
+        <form method="get" th:action="@{/contabilidad/balance}">
+            <div class="fila">
+                <label>Desde <input type="date" name="desde" th:value="${desde}"></label>
+                <label>Hasta <input type="date" name="hasta" th:value="${hasta}"></label>
+                <label><button type="submit">Filtrar por fechas</button></label>
+                <label><a class="boton secundario" th:href="@{/contabilidad/balance}">Quitar filtros</a></label>
+                <label><button type="button" class="secundario" onclick="window.print()">🖨 Imprimir</button></label>
+            </div>
+        </form>
+    </section>
+
+    <p>
+        <span class="cuadre si" th:if="${cuadra}">Balance cuadrado ✓ (debe = haber)</span>
+        <span class="cuadre no" th:unless="${cuadra}">Balance descuadrado: revisa los asientos</span>
+        <span class="ayuda" th:if="${desde != null or hasta != null}"
+              th:text="'Periodo: ' + (${desde} != null ? ${#temporals.format(desde,'dd/MM/yyyy')} : 'inicio') + ' a ' + (${hasta} != null ? ${#temporals.format(hasta,'dd/MM/yyyy')} : 'hoy')"></span>
+    </p>
+
+    <section class="tarjeta">
+        <table>
+            <thead>
+            <tr>
+                <th>Cuenta</th><th>Nombre</th>
+                <th class="num">Suma debe</th><th class="num">Suma haber</th>
+                <th class="num">Saldo deudor</th><th class="num">Saldo acreedor</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${filas}">
+                <td><a th:href="@{/contabilidad/mayor(cuenta=${f.codigo},desde=${desde},hasta=${hasta})}" th:text="${f.codigo}"></a></td>
+                <td th:text="${f.nombre}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(f.debe,1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(f.haber,1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(f.saldoDeudor,1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(f.saldoAcreedor,1,'POINT',2,'COMMA')}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(filas)}"><td colspan="6">Todavía no hay movimientos.</td></tr>
+            <tr class="total" th:unless="${#lists.isEmpty(filas)}">
+                <td colspan="2">Totales</td>
+                <td class="num" th:text="${#numbers.formatDecimal(totalDebe,1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(totalHaber,1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(#aggregates.sum(filas.![saldoDeudor]),1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(#aggregates.sum(filas.![saldoAcreedor]),1,'POINT',2,'COMMA')}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="ayuda noprint">Pulsa el código de una cuenta para ver todos sus movimientos en el libro mayor.</p>
+    </section>
+</main>
+</body>
+</html>

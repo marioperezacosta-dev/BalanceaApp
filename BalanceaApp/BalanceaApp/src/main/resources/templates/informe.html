@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Informe')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1 th:text="${titulo}"></h1>
+    <section class="tarjeta noprint">
+        <form method="get" th:action="@{${ruta}}" class="fila">
+            <label>Desde <input type="date" name="desde" th:value="${desde}"></label>
+            <label>Hasta <input type="date" name="hasta" th:value="${hasta}"></label>
+            <label><button type="submit">Ver</button> <a class="boton" th:href="@{${ruta}}">Quitar filtros</a>
+                <button type="button" onclick="window.print()">Imprimir</button></label>
+        </form>
+    </section>
+    <div class="columnas">
+        <section class="tarjeta">
+            <h2 th:text="${informe.tituloIzq}"></h2>
+            <table>
+                <thead><tr><th>Cuenta</th><th>Descripción</th><th>Importe</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${informe.izq}">
+                    <td th:text="${f.codigo}"></td><td th:text="${f.nombre}"></td>
+                    <td class="num" th:text="${#numbers.formatDecimal(f.importe,1,'POINT',2,'COMMA')}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(informe.izq)}"><td colspan="3">Sin movimientos</td></tr>
+                <tr class="total"><td colspan="2">Total</td><td class="num" th:text="${#numbers.formatDecimal(informe.totalIzq,1,'POINT',2,'COMMA')}"></td></tr>
+                </tbody>
+            </table>
+        </section>
+        <section class="tarjeta">
+            <h2 th:text="${informe.tituloDer}"></h2>
+            <table>
+                <thead><tr><th>Cuenta</th><th>Descripción</th><th>Importe</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${informe.der}">
+                    <td th:text="${f.codigo}"></td><td th:text="${f.nombre}"></td>
+                    <td class="num" th:text="${#numbers.formatDecimal(f.importe,1,'POINT',2,'COMMA')}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(informe.der)}"><td colspan="3">Sin movimientos</td></tr>
+                <tr class="total"><td colspan="2">Total</td><td class="num" th:text="${#numbers.formatDecimal(informe.totalDer,1,'POINT',2,'COMMA')}"></td></tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+    <p><span class="cuadre si" th:text="${informe.resultado}"></span></p>
+</main>
+</body>
+</html>

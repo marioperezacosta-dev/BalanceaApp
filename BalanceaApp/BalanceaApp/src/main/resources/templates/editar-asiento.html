@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Editar asiento')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <p><a th:href="@{/contabilidad/diario}">← Volver al libro diario</a></p>
+    <h1 th:text="'Editar asiento ' + ${asiento.id}"></h1>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="tarjeta">
+        <form method="post" th:action="@{/contabilidad/diario/{id}/editar(id=${asiento.id})}">
+            <div class="fila">
+                <label>Fecha <input type="date" name="fecha" th:value="${asiento.fecha}" required></label>
+                <label class="ancho">Concepto <input name="concepto" th:value="${asiento.concepto}" required></label>
+            </div>
+            <table>
+                <thead><tr><th>Cuenta</th><th class="num">Debe</th><th class="num">Haber</th><th></th></tr></thead>
+                <tbody id="lineas">
+                <tr th:each="p : ${asiento.apuntes}">
+                    <td><input name="cuenta" list="listaCuentas" th:value="${p.cuenta.codigo}"><small class="nombreCuenta ayuda"></small></td>
+                    <td><input name="debe" inputmode="decimal" class="num" th:value="${p.debe.signum() > 0} ? ${p.debe} : ''"></td>
+                    <td><input name="haber" inputmode="decimal" class="num" th:value="${p.haber.signum() > 0} ? ${p.haber} : ''"></td>
+                    <td><button type="button" class="secundario pequeno" onclick="quitarLinea(this)">✕</button></td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr class="total"><td>Totales</td><td class="num" id="totDebe">0,00</td><td class="num" id="totHaber">0,00</td><td></td></tr>
+                </tfoot>
+            </table>
+            <p><span id="estadoCuadre" class="cuadre no">Introduce importes</span>
+               <button type="button" class="secundario pequeno" onclick="anadirLinea()">+ Añadir línea</button></p>
+            <datalist id="listaCuentas">
+                <option th:each="c : ${cuentas}" th:value="${c.codigo}" th:attr="data-nombre=${c.nombre}" th:text="${c.nombre}"></option>
+            </datalist>
+            <div class="acciones">
+                <button type="submit">Guardar cambios</button>
+                <a class="boton secundario" th:href="@{/contabilidad/diario}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+</main>
+<th:block th:replace="~{layout :: asientoScript}"></th:block>
+</body>
+</html>

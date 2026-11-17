@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Libro de IVA')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>Libro de IVA</h1>
+    <section class="tarjeta noprint">
+        <form method="get" th:action="@{/contabilidad/iva}" class="fila">
+            <label>Desde <input type="date" name="desde" th:value="${desde}"></label>
+            <label>Hasta <input type="date" name="hasta" th:value="${hasta}"></label>
+            <label><button type="submit">Ver</button> <button type="button" onclick="window.print()">Imprimir</button></label>
+        </form>
+    </section>
+    <div class="columnas">
+        <section class="tarjeta"><h2>IVA soportado (cuenta 472)</h2>
+        <table><thead><tr><th>Fecha</th><th>Concepto</th><th>Debe</th><th>Haber</th></tr></thead><tbody>
+            <tr th:each="m : ${sop}"><td th:text="${#temporals.format(m.fecha,'dd/MM/yyyy')}"></td><td th:text="${m.concepto}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(m.debe,1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(m.haber,1,'POINT',2,'COMMA')}"></td></tr>
+            <tr th:if="${#lists.isEmpty(sop)}"><td colspan="4">Sin movimientos</td></tr>
+            <tr class="total"><td colspan="3">Total cuota</td><td class="num" th:text="${#numbers.formatDecimal(totSop,1,'POINT',2,'COMMA')}"></td></tr>
+        </tbody></table></section>
+        <section class="tarjeta"><h2>IVA repercutido (cuenta 477)</h2>
+        <table><thead><tr><th>Fecha</th><th>Concepto</th><th>Debe</th><th>Haber</th></tr></thead><tbody>
+            <tr th:each="m : ${rep}"><td th:text="${#temporals.format(m.fecha,'dd/MM/yyyy')}"></td><td th:text="${m.concepto}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(m.debe,1,'POINT',2,'COMMA')}"></td>
+                <td class="num" th:text="${#numbers.formatDecimal(m.haber,1,'POINT',2,'COMMA')}"></td></tr>
+            <tr th:if="${#lists.isEmpty(rep)}"><td colspan="4">Sin movimientos</td></tr>
+            <tr class="total"><td colspan="3">Total cuota</td><td class="num" th:text="${#numbers.formatDecimal(totRep,1,'POINT',2,'COMMA')}"></td></tr>
+        </tbody></table></section>
+    </div>
+    <p><span class="cuadre" th:classappend="${resultado.signum() > 0} ? 'no' : 'si'"
+             th:text="${resultado.signum() > 0} ? 'A INGRESAR a Hacienda: ' + ${#numbers.formatDecimal(resultado,1,'POINT',2,'COMMA')} : 'A COMPENSAR / DEVOLVER: ' + ${#numbers.formatDecimal(resultado.negate(),1,'POINT',2,'COMMA')}"></span></p>
+</main>
+</body>
+</html>

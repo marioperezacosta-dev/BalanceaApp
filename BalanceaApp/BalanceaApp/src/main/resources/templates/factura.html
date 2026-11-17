@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Factura, cobro o pago')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>Factura, cobro o pago</h1>
+    <p class="ayuda">Genera el asiento automáticamente (con IVA) y lo anota en el libro diario.</p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <section class="tarjeta">
+        <form method="post" th:action="@{/contabilidad/factura}">
+            <div class="fila">
+                <label>Operación
+                    <select name="tipo">
+                        <option value="compra">Factura de compra (proveedor)</option>
+                        <option value="venta">Factura de venta (cliente)</option>
+                        <option value="pago">Pago a proveedor</option>
+                        <option value="cobro">Cobro de cliente</option>
+                    </select></label>
+                <label>Fecha <input type="date" name="fecha" th:value="${fecha}" required></label>
+                <label class="ancho">Concepto <input name="concepto" placeholder="Factura 123 - Verduras López" required></label>
+            </div>
+            <div class="fila">
+                <label>Base imponible / importe <input name="importe" inputmode="decimal" placeholder="0,00" required></label>
+                <label>IVA %
+                    <select name="iva"><option value="21">21</option><option value="10">10</option><option value="4">4</option><option value="0">0</option></select></label>
+                <label>Cuenta de gasto/ingreso (vacío = 600 compras / 700 ventas)
+                    <input name="cuenta" list="cuentasLista" placeholder="600"></label>
+                <label>Forma de pago
+                    <select name="medio"><option value="aplazado">A crédito (queda pendiente)</option><option value="572">Banco</option><option value="570">Caja</option></select></label>
+            </div>
+            <datalist id="cuentasLista"><option th:each="c : ${cuentas}" th:value="${c.codigo}" th:text="${c.nombre}"></option></datalist>
+            <p class="ayuda">En pagos y cobros el IVA se ignora y hay que elegir banco o caja.</p>
+            <button type="submit">Crear asiento</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

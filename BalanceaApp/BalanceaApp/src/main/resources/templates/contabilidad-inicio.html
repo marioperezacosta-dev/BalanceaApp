@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{layout :: head('Contabilidad')}"></head>
+<body>
+<nav th:replace="~{layout :: menu}"></nav>
+<main>
+    <h1>Contabilidad</h1>
+    <p class="ayuda">Pulsa lo que necesites. Lo más habitual es anotar facturas, cobros y pagos.</p>
+    <div class="rejilla">
+        <a class="gran" th:href="@{/contabilidad/factura}"><span class="icono">🧾</span><strong>Anotar factura, cobro o pago</strong><span>Compras a proveedores, ventas a clientes, y cuando se paga o se cobra.</span></a>
+        <a class="gran" th:href="@{/contabilidad/diario}"><span class="icono">📒</span><strong>Libro diario</strong><span>Todas las anotaciones, por fechas. Aquí también se pueden corregir.</span></a>
+        <a class="gran" th:href="@{/contabilidad/mayor}"><span class="icono">📖</span><strong>Libro mayor</strong><span>Todos los movimientos de una cuenta concreta (banco, caja, clientes...).</span></a>
+        <a class="gran" th:href="@{/contabilidad/balance}"><span class="icono">⚖️</span><strong>Balance de sumas y saldos</strong><span>Resumen de todas las cuentas. Sirve para comprobar que todo cuadra.</span></a>
+        <a class="gran" th:href="@{/contabilidad/situacion}"><span class="icono">🏦</span><strong>Balance de situación</strong><span>Qué tiene y qué debe la empresa.</span></a>
+        <a class="gran" th:href="@{/contabilidad/resultados}"><span class="icono">📈</span><strong>Pérdidas y ganancias</strong><span>Si el negocio gana o pierde dinero.</span></a>
+        <a class="gran" th:href="@{/contabilidad/iva}"><span class="icono">🧮</span><strong>Libro de IVA</strong><span>IVA de compras y de ventas, y cuánto toca pagar a Hacienda.</span></a>
+        <a class="gran" th:href="@{/contabilidad/cuentas}"><span class="icono">🗂️</span><strong>Lista de cuentas</strong><span>Las cuentas que se pueden usar. Se pueden añadir y cambiar.</span></a>
+    </div>
+</main>
+</body>
+</html>
