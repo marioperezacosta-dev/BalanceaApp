@@ -51,7 +51,8 @@
         <section class="tarjeta">
             <div class="paso noprint"><span class="num-paso">2</span>
                 <h2 th:text="'Marca los platos donde quieres cambiar el lote de ' + ${articuloElegido.nombre}"></h2></div>
-            <p class="aviso" th:if="${#lists.isEmpty(lineas)}">No hay platos cocinados con este ingrediente en esas fechas.</p>
+            <p class="aviso" th:if="${#lists.isEmpty(lineas)}">No hay platos anotados como cocinados con este ingrediente en esas fechas.
+                <a th:href="@{/trazabilidad/nueva}">Anotar un plato cocinado</a></p>
             <div class="acciones noprint" th:unless="${#lists.isEmpty(lineas)}">
                 <button type="button" class="secundario pequeno" onclick="marcar(true)">Marcar todos</button>
                 <button type="button" class="secundario pequeno" onclick="marcar(false)">Quitar marcas</button>

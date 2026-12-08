@@ -4,10 +4,12 @@ import com.gestion.gestioncomidas.model.Cuenta;
 import com.gestion.gestioncomidas.repositories.CuentaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 // Carga unas cuentas básicas del Plan General Contable la primera vez que arranca
 @Component
+@Order(1)
 @RequiredArgsConstructor
 public class DatosIniciales implements CommandLineRunner {
 

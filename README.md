@@ -56,6 +56,25 @@ mvnw.cmd spring-boot:run      # Windows
 
 Abre http://localhost:8080. La base de datos se crea en `./data/` al arrancar y las cuentas iniciales se cargan la primera vez.
 
+### Modo demo (datos de ejemplo)
+
+Con el perfil `demo` la app usa una base de datos en memoria y carga datos ficticios: artículos con lotes y caducidades, platos con su receta, elaboraciones con trazabilidad y asientos contables.
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+### Con Docker
+
+Desde la raíz del repositorio:
+
+```bash
+docker build -t balanceaapp .
+docker run -p 8080:8080 balanceaapp
+```
+
+La imagen arranca con el perfil `demo`. Es la misma configuración que usa la demo publicada en Render (`render.yaml`).
+
 ## API REST
 
 | Método | Ruta | Descripción |
@@ -70,7 +89,7 @@ Abre http://localhost:8080. La base de datos se crea en `./data/` al arrancar y 
 
 - Tests unitarios de los servicios de lotes y contabilidad.
 - Autenticación con Spring Security.
-- Migración a PostgreSQL y despliegue con Docker.
+- Migración a PostgreSQL.
 
 ## Autor
 

@@ -57,8 +57,8 @@ public class TrazabilidadWebController {
         try {
             int cambiadas = trazabilidadService.cambiarLote(lineaIds, loteId);
             redirect.addFlashAttribute("mensaje", "Lote cambiado en " + cambiadas + " línea(s)");
-            redirect.addAttribute("desde", desde);
-            redirect.addAttribute("hasta", hasta);
+            redirect.addAttribute("desde", iso(desde));
+            redirect.addAttribute("hasta", iso(hasta));
             redirect.addAttribute("platoId", platoId);
             redirect.addAttribute("articuloId", articuloId);
             redirect.addAttribute("texto", texto);
@@ -92,8 +92,8 @@ public class TrazabilidadWebController {
             }
             Elaboracion elaboracion = trazabilidadService.crearElaboracion(platoId, fecha, lotes);
             redirect.addFlashAttribute("mensaje", "Elaboración registrada");
-            redirect.addAttribute("desde", fecha);
-            redirect.addAttribute("hasta", fecha);
+            redirect.addAttribute("desde", iso(fecha));
+            redirect.addAttribute("hasta", iso(fecha));
             redirect.addAttribute("platoId", elaboracion.getPlato().getId());
             return "redirect:/trazabilidad";
         } catch (IllegalArgumentException e) {
@@ -103,6 +103,11 @@ public class TrazabilidadWebController {
     }
 
     // ---------- Métodos auxiliares ----------
+
+    // Fecha en formato aaaa-mm-dd para la URL (si no, Spring usa el formato corto del idioma)
+    private String iso(LocalDate fecha) {
+        return fecha == null ? null : fecha.toString();
+    }
 
     private String pantallaNueva(Long platoId, LocalDate fecha, Model model) {
         model.addAttribute("platos", platoService.listar());

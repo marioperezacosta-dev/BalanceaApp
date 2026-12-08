@@ -35,7 +35,12 @@
                 <tr th:each="a : ${plato.ingredientes}">
                     <td th:text="${a.nombre}"></td>
                     <td>
-                        <select th:name="'lote-' + ${a.id}" required>
+                        <!-- Sin lotes no se puede elegir: se avisa y se enlaza a la ficha del artículo -->
+                        <p class="aviso" th:if="${#lists.isEmpty(lotesPorArticulo[a.id])}">
+                            <span th:text="${a.nombre} + ' no tiene lotes.'"></span>
+                            <a th:href="@{/articulos/{id}(id=${a.id})}">Registrar una entrada</a>
+                        </p>
+                        <select th:name="'lote-' + ${a.id}" required th:unless="${#lists.isEmpty(lotesPorArticulo[a.id])}">
                             <option value="">Elige el lote</option>
                             <option th:each="l : ${lotesPorArticulo[a.id]}" th:value="${l.id}"
                                     th:text="${l.codigoLote} + ' · caduca ' + ${#temporals.format(l.fechaCaducidad,'dd/MM/yyyy')}"></option>
