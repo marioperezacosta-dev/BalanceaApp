@@ -1,5 +1,9 @@
 # BalanceaApp
 
+[![CI](https://github.com/marioperezacosta-dev/BalanceaApp/actions/workflows/ci.yml/badge.svg)](https://github.com/marioperezacosta-dev/BalanceaApp/actions/workflows/ci.yml)
+
+**Demo:** https://balanceaapp.onrender.com (datos de ejemplo; fuera de horario laboral puede tardar ~1 min en arrancar)
+
 Aplicación web de gestión para un negocio de comidas: control de **artículos y lotes con caducidad**, **platos y elaboraciones**, **trazabilidad** y **contabilidad** (plan de cuentas, libro diario, mayor, balances e IVA).
 
 Desarrollada para un cliente real con Spring Boot y arquitectura por capas.
@@ -75,6 +79,19 @@ docker run -p 8080:8080 balanceaapp
 
 La imagen arranca con el perfil `demo`. Es la misma configuración que usa la demo publicada en Render (`render.yaml`).
 
+## Tests
+
+Tests unitarios con JUnit 5, Mockito y AssertJ sobre la lógica de negocio:
+
+- **Lotes:** salida por caducidad más próxima (FEFO), stock insuficiente y entradas en lotes existentes.
+- **Contabilidad:** asientos que cuadran, cuentas inexistentes, importes con coma decimal e IVA en asientos rápidos.
+
+```bash
+./mvnw test
+```
+
+Se ejecutan automáticamente en cada push con GitHub Actions.
+
 ## API REST
 
 | Método | Ruta | Descripción |
@@ -87,7 +104,6 @@ La imagen arranca con el perfil `demo`. Es la misma configuración que usa la de
 
 ## Mejoras previstas
 
-- Tests unitarios de los servicios de lotes y contabilidad.
 - Autenticación con Spring Security.
 - Migración a PostgreSQL.
 
