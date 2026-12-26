@@ -2,11 +2,15 @@
 
 [![CI](https://github.com/marioperezacosta-dev/BalanceaApp/actions/workflows/ci.yml/badge.svg)](https://github.com/marioperezacosta-dev/BalanceaApp/actions/workflows/ci.yml)
 
-**Demo:** https://balanceaapp.onrender.com (datos de ejemplo; fuera de horario laboral puede tardar ~1 min en arrancar)
+**Demo:** https://balanceaapp.onrender.com (datos de ejemplo; fuera de horario laboral puede tardar hasta 2 min en arrancar)
 
 Aplicación web de gestión para un negocio de comidas: control de **artículos y lotes con caducidad**, **platos y elaboraciones**, **trazabilidad** y **contabilidad** (plan de cuentas, libro diario, mayor, balances e IVA).
 
 Desarrollada para un cliente real con Spring Boot y arquitectura por capas.
+
+La interfaz está inspirada en los programas de gestión clásicos (menús, barra de botones y tablas densas).
+
+![Trazabilidad de platos y lotes en BalanceaApp](https://marioperezacosta-dev.github.io/img/balanceaapp.webp)
 
 
 ## Funcionalidades
